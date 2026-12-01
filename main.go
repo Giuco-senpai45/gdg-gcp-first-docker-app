@@ -23,7 +23,7 @@ import (
 
 // message is what the page greets you with. Change it and deploy again:
 // that gives you a second revision to split traffic with.
-const message = "Hello from my first container!"
+const message = "Hello from revision two!"
 
 // The page is compiled into the binary, so the image needs no other file.
 //
