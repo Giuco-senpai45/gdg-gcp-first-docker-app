@@ -1,3 +1,6 @@
 # local builds
 /server
 /hello
+
+# your filled-in copy of .env.example
+.env

@@ -29,8 +29,8 @@ On `SIGTERM` it finishes the requests in flight, logs a goodbye and exits.
 Open [Cloud Shell](https://shell.cloud.google.com), then:
 
 ```bash
-git clone YOUR_REPO_URL
-cd first-docker-app-gcp
+git clone https://github.com/Giuco-senpai45/gdg-gcp-first-docker-app
+cd gdg-gcp-first-docker-app
 gcloud config set project YOUR_PROJECT_ID
 ./setup.sh
 export REPO=europe-west1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/workshop
@@ -38,6 +38,18 @@ export REPO=europe-west1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/workshop
 
 `setup.sh` enables Cloud Run and Artifact Registry, creates an image
 repository called `workshop`, and lets Docker push to it.
+
+Would you rather keep the settings in a file? `.env.example` holds the
+project, the region and `$REPO`. Use it in place of the `gcloud config set
+project` and `export REPO` lines above, before `./setup.sh`:
+
+```bash
+cp .env.example .env
+nano .env        # put your project ID in
+source .env
+```
+
+Run `source .env` again in every new Cloud Shell tab.
 
 ## Step 1: a first image and a first container (minutes 5–15)
 
@@ -184,7 +196,7 @@ An idle Cloud Run service costs nothing for compute, but stored images can.
 | --- | --- |
 | Deploy fails: the container did not listen on the port | The server binds to `127.0.0.1` or ignores `$PORT`. Listen on `0.0.0.0:$PORT`. |
 | `exec format error` in the Cloud Run logs | The image was built on an ARM laptop. Cloud Run needs `linux/amd64`. Build in Cloud Shell or pass `--platform linux/amd64`. |
-| `docker push` is denied | `setup.sh` did not run, or `$REPO` is not set in this shell. |
+| `docker push` is denied | `setup.sh` did not run, or `$REPO` is not set in this shell. Run `source .env`, or paste the `export REPO` line again. |
 | The page never changes revision | No traffic split is active. Check `gcloud run services describe hello`. |
 | `docker stop` takes 10 seconds | The Dockerfile uses shell form (`CMD ./server`), so the server is not PID 1 and never receives `SIGTERM`. |
 
@@ -197,8 +209,13 @@ An idle Cloud Run service costs nothing for compute, but stored images can.
   in VS Code with the Marp extension, or export it:
 
   ```bash
-  npx @marp-team/marp-cli slides/slides.md --pdf
+  npx @marp-team/marp-cli slides/slides.md --pdf --allow-local-files
   ```
+
+  The diagrams are plain HTML and CSS inside the Markdown, so they need no
+  extra files. The two logos are images: put `gdg-mark.png` and
+  `gdg-on-campus-ubb.png` in `slides/assets/`. Without `--allow-local-files`
+  the export leaves them out.
 
 - **Timing.** The slides marked *Under the hood* are optional. Pick two or
   three; all of them do not fit in 45 minutes.
