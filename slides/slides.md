@@ -67,8 +67,7 @@ style: |
   :not(pre) > code { background: #f1f3f4; color: var(--ink); border-radius: 6px; padding: 0.08em 0.35em; font-size: 0.88em; }
   pre {
     background: var(--night); color: #ffffff; border: 0; border-radius: 14px;
-    padding: 20px 24px; margin: 0 8px 26px 0; font-size: 17px; line-height: 1.55;
-    box-shadow: 7px 8px 0 0 var(--shadow, var(--blue));
+    padding: 20px 24px; margin: 0 0 26px; font-size: 17px; line-height: 1.55;
   }
   pre code { background: none; color: #ffffff; }
   pre code .hljs-keyword, pre code .hljs-built_in, pre code .hljs-type, pre code .hljs-attr { color: var(--blue-soft); }
@@ -78,12 +77,12 @@ style: |
   pre code .hljs-params, pre code .hljs-section, pre code .hljs-symbol, pre code .hljs-property { color: #ffffff; }
 
   /* pill colours */
-  section.dive { --pill: var(--red-ink); --shadow: var(--red); }
-  section.green { --pill: var(--green-ink); --shadow: var(--green); }
+  section.dive { --pill: var(--red-ink); }
+  section.green { --pill: var(--green-ink); }
 
   /* callout strip */
   blockquote {
-    margin: 4px 8px 0 0; padding: 14px 24px; border: 0; border-radius: 14px;
+    margin: 4px 0 0; padding: 14px 24px; border: 0; border-radius: 14px;
     background: var(--blue-ink); color: #ffffff;
   }
   blockquote p { margin: 0; }
@@ -106,7 +105,7 @@ style: |
 
   /* cover */
   section.lead { justify-content: space-between; padding-top: 64px; }
-  section.lead pre { align-self: flex-start; --shadow: var(--red); margin-bottom: 0; }
+  section.lead pre { align-self: flex-start; margin-bottom: 0; }
   section.lead p { color: var(--soft); margin: 0; }
   section.lead > p:first-of-type { position: absolute; right: 84px; top: 50%; transform: translateY(-54%); }
   section.lead > p:first-of-type img { display: block; width: 400px; }
@@ -136,27 +135,19 @@ style: |
   section.split.rev > ul { grid-column: 1; }
   section.split.rev > pre { grid-column: 2; align-self: start; }
   section.split.rows2 > ul { grid-row: 3 / span 2; }
-  section.two > pre:nth-of-type(2) { --shadow: var(--green); }
   section.two > p { color: var(--soft); }
 
   /* cards and fact rows */
   section.cards ul, section.cards ol, section.facts ul {
-    display: grid; gap: 30px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 8px 30px 0;
+    display: grid; gap: 24px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 30px;
   }
   section.three ul, section.facts ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   section.pair ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   section.cards li {
-    margin: 0; padding: 18px 20px 16px; border: 3px solid var(--card, var(--blue)); border-radius: 16px;
-    box-shadow: 7px 8px 0 0 var(--card, var(--blue)); background: #ffffff; font-size: 20px;
+    margin: 0; padding: 16px 18px 14px; border: 1.5px solid #dadce0; border-radius: 12px;
+    background: #f8f9fa; font-size: 20px;
   }
-  section.cards li:nth-child(4n+2) { --card: var(--red); --cmd: var(--red-ink); }
-  section.cards li:nth-child(4n+3) { --card: var(--green); --cmd: var(--green-ink); }
-  section.cards li code { display: block; margin-top: 12px; padding: 0; background: none; color: var(--cmd, var(--blue-ink)); font-size: 16px; }
-  section.cards ol { counter-reset: step; }
-  section.cards ol li::before {
-    counter-increment: step; content: counter(step, decimal-leading-zero); display: block;
-    font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 25px; color: var(--cmd, var(--blue-ink));
-  }
+  section.cards li code { display: block; margin-top: 12px; padding: 0; background: none; color: var(--blue-ink); font-size: 16px; }
   section.facts li { margin: 0; font-size: 20px; }
   section.facts ul { margin-top: 6px; }
 
@@ -164,152 +155,157 @@ style: |
      Built from plain <div>, <span>, <b>, <small>, <i> and <code> with
      classes, which Marp lets through without the --html flag.
      .flow  boxes in a row          .box   one thing        .arr  an arrow
-     .zone  a place boxes live in   .fork  one-to-many      .stack layers  */
-  .c-red { --c: var(--red); --ci: var(--red-ink); }
-  .c-green { --c: var(--green); --ci: var(--green-ink); }
-  .c-ink { --c: var(--night); --ci: var(--ink); }
+     .zone  a place boxes live in   .fork  one-to-many      .stack layers
 
-  .flow { display: flex; align-items: center; margin: 0 8px 26px 0; }
+     Every shape takes its colours from four variables: --f fill, --c border,
+     --ct title ink, --cs subtitle ink. Blue is the default and means "it runs".
+     The colour classes at the end of this block switch family. */
+  section { --f: #e8f0fe; --c: #4285f4; --ct: #174ea6; --cs: #1967d2; }
+
+  .flow { display: flex; align-items: center; margin: 0 0 26px; }
   .flow .flow { margin: 0; }
   .box {
-    flex: 1 1 0; min-width: 0; padding: 13px 16px 12px; background: #ffffff; color: var(--soft);
-    border: 3px solid var(--c, var(--blue)); border-radius: 16px;
-    box-shadow: 6px 7px 0 0 var(--c, var(--blue)); font-size: 17px; line-height: 1.3;
+    flex: 1 1 0; min-width: 0; padding: 12px 16px; border-radius: 12px;
+    background: var(--f); border: 1.5px solid var(--c); color: var(--cs);
+    font-size: 16px; line-height: 1.3;
   }
-  .box small, .zone > small, .stack > small, .group > small, .host > small {
-    display: block; font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700; line-height: 1.3;
-    letter-spacing: 0.08em; text-transform: uppercase; color: var(--ci, var(--blue-ink));
+  .box small, .group > small {
+    display: block; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--cs);
   }
   .box b {
-    display: block; font-family: 'Outfit', sans-serif; font-size: 23px; font-weight: 700;
-    line-height: 1.2; color: var(--ink); margin: 1px 0 3px; overflow-wrap: anywhere;
+    display: block; font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700;
+    line-height: 1.2; color: var(--ct); margin: 1px 0 3px; overflow-wrap: anywhere;
   }
-  .box code { background: none; padding: 0; font-size: 14px; color: var(--ci, var(--blue-ink)); overflow-wrap: anywhere; }
-  .box i { display: block; font-style: normal; font-size: 14px; font-weight: 700; color: var(--ci, var(--blue-ink)); }
-  .mini .box { padding: 9px 14px 9px; font-size: 16px; }
+  .box code { background: none; padding: 0; font-size: 14px; color: var(--ct); overflow-wrap: anywhere; }
+  .box i { display: block; font-style: normal; font-size: 14px; font-weight: 700; color: var(--ct); }
+  .box.slim { flex: none; }
+  .mini .box { padding: 9px 14px; font-size: 15px; }
   .mini .box b { font-size: 19px; margin: 0; }
-  .big .box { padding: 22px 16px 22px; font-size: 20px; }
-  .big .box b { font-size: 26px; margin: 2px 0 6px; }
-  .big .box small { font-size: 15px; }
+  .big .box { padding: 22px 16px; font-size: 19px; }
+  .big .box b { font-size: 26px; margin: 0 0 6px; }
   .big .arr { flex-basis: 100px; }
-  .big .arr code { font-size: 14px; }
   .flow.big, .big .flow { align-items: stretch; } /* zones and boxes share one height */
-  .ghost { border-style: dashed; box-shadow: none; background: transparent; }
+  .ghost { border-style: dashed; background: transparent; }
 
-  .arr { flex: 0 0 96px; align-self: center; height: 14px; position: relative; margin: 0 4px 0 12px; }
+  /* a thin line with a small head; the command that makes the step rides on top */
+  .arr { flex: 0 0 96px; align-self: center; height: 12px; position: relative; margin: 0 6px 0 10px; }
   .arr.short { flex-basis: 54px; }
-  .arr::after { /* a 4px shaft with a head */
-    content: ''; position: absolute; inset: 0; background: var(--ink);
-    clip-path: polygon(0 5px, calc(100% - 13px) 5px, calc(100% - 13px) 0, 100% 7px,
-                       calc(100% - 13px) 14px, calc(100% - 13px) 9px, 0 9px);
+  .arr.long { flex-basis: 250px; }
+  .arr::after {
+    content: ''; position: absolute; inset: 0; background: var(--soft);
+    clip-path: polygon(0 5px, calc(100% - 9px) 5px, calc(100% - 9px) 1px, 100% 6px,
+                       calc(100% - 9px) 11px, calc(100% - 9px) 7px, 0 7px);
   }
-  .arr code { /* the label rides on top of the arrow */
-    position: absolute; left: -6px; right: 6px; bottom: 19px; text-align: center;
+  .arr code {
+    position: absolute; left: -6px; right: 4px; bottom: 16px; text-align: center;
     background: none; padding: 0; font-size: 14px; font-weight: 600; line-height: 1.2; color: var(--ink);
   }
-  .arr.back { margin: 0 12px 0 4px; }
+  .arr.back { margin: 0 10px 0 6px; }
   .arr.back::after { transform: scaleX(-1); }
   .arr.dead::after { /* a signal that never arrives */
     clip-path: inset(5px 0);
-    background: repeating-linear-gradient(to right, var(--red-ink) 0 9px, transparent 9px 15px);
+    background: repeating-linear-gradient(to right, var(--red-ink) 0 8px, transparent 8px 14px);
   }
   .arr.dead::before {
-    content: '✕'; position: absolute; right: -5px; top: -11px;
-    font-size: 30px; font-weight: 800; line-height: 1; color: var(--red-ink);
+    content: '✕'; position: absolute; right: -6px; top: -8px;
+    font-size: 26px; font-weight: 800; line-height: 1; color: var(--red-ink);
   }
-  .arr.down { flex: none; width: 14px; height: 46px; margin: 12px 0 6px 44px; }
+  .arr.down { flex: none; width: 12px; height: 44px; margin: 10px 0 6px 44px; }
   .arr.down::after {
-    clip-path: polygon(5px 0, 9px 0, 9px calc(100% - 13px), 14px calc(100% - 13px),
-                       7px 100%, 0 calc(100% - 13px), 5px calc(100% - 13px));
+    clip-path: polygon(5px 0, 7px 0, 7px calc(100% - 9px), 11px calc(100% - 9px),
+                       6px 100%, 1px calc(100% - 9px), 5px calc(100% - 9px));
   }
-  .arr.down code { left: 28px; right: auto; bottom: 14px; white-space: nowrap; }
+  .arr.down code { left: 26px; right: auto; bottom: 14px; white-space: nowrap; }
   .tag {
-    flex: none; padding: 8px 13px; border-radius: 10px; background: var(--night); color: #ffffff;
+    flex: none; padding: 7px 12px; border-radius: 8px; background: var(--night); color: #ffffff;
     font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 15px; font-weight: 600;
   }
 
+  /* a dashed outline around the boxes that live in one place */
   .zone {
     flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
-    padding: 12px 20px 22px 16px; border: 3px dashed var(--fog); border-radius: 22px;
+    padding: 10px 18px 18px; border: 1.5px dashed #9aa0a6; border-radius: 18px;
   }
+  .zone.wide { flex-grow: 3; }
   .zone > .flow { flex: 1; }
-  .zone > small { color: var(--soft); margin: 0 0 12px 4px; }
+  .zone > small {
+    display: block; margin: 0 0 10px 2px; font-family: 'Outfit', sans-serif;
+    font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink);
+  }
+  .zone > small i {
+    margin-left: 6px; font-family: 'Figtree', sans-serif; font-style: normal;
+    font-size: 14px; font-weight: 400; color: var(--soft);
+  }
 
   /* one box hands over to several: a bus, then an arrow into each */
-  .fork { flex: 2.3 1 0; min-width: 0; display: grid; gap: 18px; padding-left: 62px; }
+  .fork { flex: 2.3 1 0; min-width: 0; display: grid; gap: 16px; padding-left: 62px; }
   .arr.join { margin-right: 0; }
   .arr.join::after { clip-path: inset(5px 0); }
   .fork > .box { position: relative; }
   .fork > .box::before {
-    content: ''; position: absolute; left: -65px; top: calc(50% - 7px); width: 58px; height: 14px;
-    background: var(--ink);
-    clip-path: polygon(0 5px, calc(100% - 13px) 5px, calc(100% - 13px) 0, 100% 7px,
-                       calc(100% - 13px) 14px, calc(100% - 13px) 9px, 0 9px);
+    content: ''; position: absolute; left: -65.5px; top: calc(50% - 6px); width: 62px; height: 12px;
+    background: var(--soft);
+    clip-path: polygon(0 5px, calc(100% - 9px) 5px, calc(100% - 9px) 1px, 100% 6px,
+                       calc(100% - 9px) 11px, calc(100% - 9px) 7px, 0 7px);
   }
   .fork > .box::after {
-    content: ''; position: absolute; left: -65px; top: -15px; bottom: -15px; width: 4px; background: var(--ink);
+    content: ''; position: absolute; left: -65.5px; top: -10px; bottom: -10px; width: 2px; background: var(--soft);
   }
-  .fork > .box:first-child::after { top: calc(50% - 2px); }
-  .fork > .box:last-child::after { bottom: calc(50% - 2px); }
+  .fork > .box:first-child::after { top: calc(50% - 1px); }
+  .fork > .box:last-child::after { bottom: calc(50% - 1px); }
   .fork > .box > em { /* the share of traffic, on the branch */
-    position: absolute; left: -62px; width: 48px; bottom: calc(50% + 11px); text-align: center;
-    font-family: 'Outfit', sans-serif; font-style: normal; font-size: 17px; font-weight: 800; color: var(--ink);
+    position: absolute; left: -60px; width: 46px; bottom: calc(50% + 9px); text-align: center;
+    font-family: 'Outfit', sans-serif; font-style: normal; font-size: 16px; font-weight: 800; color: var(--ink);
   }
 
-  .stack { display: grid; gap: 8px; margin: 0 8px 26px 0; }
-  .stack > small { color: var(--soft); margin-bottom: 4px; }
+  .stack { display: grid; gap: 8px; margin: 0 0 26px; }
+  .stack > small { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--soft); margin-bottom: 4px; }
   .layer {
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 10px 18px; border: 3px solid var(--night); border-radius: 12px;
-    background: var(--night); color: #ffffff; font-size: 17px; line-height: 1.3;
+    padding: 9px 16px; border: 1.5px solid var(--c); border-radius: 10px;
+    background: var(--f); color: var(--ct); font-size: 16px; line-height: 1.3;
   }
-  .layer code { background: none; padding: 0; color: inherit; font-size: 17px; }
+  .layer code { background: none; padding: 0; color: inherit; font-size: 16px; }
   .layer i {
-    font-family: 'Outfit', sans-serif; font-style: normal; font-size: 13px; font-weight: 700;
-    letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
-    padding: 3px 12px; border-radius: 100px; background: #5f6368; color: #ffffff;
+    font-family: 'Outfit', sans-serif; font-style: normal; font-size: 13px; font-weight: 600;
+    white-space: nowrap; padding: 2px 12px; border-radius: 100px; background: var(--cs); color: #ffffff;
   }
-  .layer.rw { margin-left: 44px; background: #ffffff; color: var(--ink); border: 3px dashed var(--red); }
-  .layer.rw i, .layer.miss i { background: var(--red-ink); }
-  .layer.hit { background: #ffffff; color: var(--ink); border-color: var(--green); }
-  .layer.hit i { background: var(--green-ink); }
-  .layer.miss { background: #ffffff; color: var(--ink); border-color: var(--red); box-shadow: 5px 6px 0 0 var(--red); }
+  .layer.rw { margin-left: 44px; border-style: dashed; }
   .cut { /* where the build cache stops */
     display: flex; align-items: center; gap: 12px; margin: 4px 0;
     font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; color: var(--red-ink);
   }
-  .cut::before, .cut::after { content: ''; flex: 1; border-top: 3px dashed var(--red); }
+  .cut::before, .cut::after { content: ''; flex: 1; border-top: 1.5px dashed var(--red); }
   .brace { position: relative; display: grid; gap: 8px; padding-left: 44px; }
   .brace > span { /* a vertical tab naming the layers beside it */
     position: absolute; left: 0; top: 0; bottom: 0; width: 32px; border-radius: 10px;
-    background: var(--blue-ink); color: #ffffff; writing-mode: vertical-rl; transform: rotate(180deg);
+    background: #e8eaed; color: var(--ink); writing-mode: vertical-rl; transform: rotate(180deg);
     text-align: center; line-height: 32px;
-    font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700;
   }
-  .bar { display: block; height: 12px; margin: 10px 0 4px; border-radius: 6px; background: var(--c, var(--blue)); }
+  .bar { display: block; height: 10px; margin: 10px 0 4px; border-radius: 5px; background: var(--c); }
   .bar.tiny { width: 2%; min-width: 8px; }
 
   /* the plan, to scale: one minute is one unit of width */
-  .time { display: flex; gap: 6px; margin: 0 8px 24px 0; }
+  .time { display: flex; gap: 6px; margin: 0 0 24px; }
   .time span {
-    min-width: 0; padding: 10px 12px 11px; border-radius: 12px; background: var(--blue-ink); color: #ffffff;
+    min-width: 0; padding: 9px 12px 10px; border-radius: 10px;
+    background: var(--f); border: 1.5px solid var(--c); color: var(--cs);
     font-size: 15px; line-height: 1.25;
   }
-  .time b { display: block; font-family: 'Outfit', sans-serif; font-size: 21px; font-weight: 800; }
+  .time b { display: block; font-family: 'Outfit', sans-serif; font-size: 21px; font-weight: 800; color: var(--ct); }
   .time .m5 { flex: 5 1 0; } .time .m7 { flex: 7 1 0; } .time .m8 { flex: 8 1 0; } .time .m10 { flex: 10 1 0; }
-  .time .deep { background: var(--red-ink); }
-  .time .end { background: var(--green-ink); }
 
   /* statement slide: three processes on one kernel, one of them fenced in */
-  .host { display: grid; gap: 16px; padding: 18px 20px 20px; border: 3px solid #ffffff; border-radius: 22px; }
-  .host > small { color: #ffffff; }
+  .host { display: grid; gap: 16px; padding: 18px 20px 20px; border: 1.5px solid #ffffff; border-radius: 18px; }
+  .host > small { display: block; font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; color: #ffffff; }
   .procs { display: flex; gap: 12px; align-items: stretch; }
   .procs span {
     flex: 1 1 0; display: grid; align-content: center; padding: 14px 6px; text-align: center;
-    border: 2px solid rgba(255, 255, 255, 0.6); border-radius: 12px; color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.7); border-radius: 12px; color: #ffffff;
     font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 17px;
   }
-  .procs .jail { flex: 1.9 1 0; border: 4px dashed var(--blue-ink); outline: 3px solid #ffffff; background: #ffffff; color: var(--blue-ink); }
+  .procs .jail { flex: 1.9 1 0; border: 3px dashed var(--blue-ink); outline: 2px solid #ffffff; background: #ffffff; color: var(--blue-ink); }
   .jail b { font-size: 20px; }
   .jail i { font-family: 'Figtree', sans-serif; font-style: normal; font-size: 14px; font-weight: 600; }
   .kernel {
@@ -319,29 +315,37 @@ style: |
 
   /* a revision and the containers it runs */
   .group {
-    flex: 2.3 1 0; min-width: 0; display: grid; gap: 8px; padding: 12px 14px 14px; background: #ffffff;
-    border: 3px solid var(--green); border-radius: 16px; box-shadow: 6px 7px 0 0 var(--green);
+    flex: 2.3 1 0; min-width: 0; display: grid; gap: 8px; padding: 10px 14px 14px;
+    background: var(--f); border: 1.5px solid var(--c); border-radius: 12px;
   }
-  .group > small { color: var(--green-ink); }
+  .group > small { color: var(--ct); font-weight: 700; }
   .insts { display: flex; gap: 8px; }
   .insts span {
-    flex: 1 1 0; padding: 9px 4px; text-align: center; border: 2px solid var(--green); border-radius: 10px;
-    font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 14px; font-weight: 600; color: var(--ink);
+    flex: 1 1 0; padding: 8px 4px; text-align: center; border: 1.5px solid var(--c); border-radius: 8px;
+    background: #ffffff; color: var(--ct);
+    font-family: 'Google Sans Code', ui-monospace, monospace; font-size: 14px; font-weight: 600;
   }
-  .insts .ghost { border-style: dashed; border-color: var(--fog); color: var(--soft); }
+  .insts .ghost { border-style: dashed; border-color: #9aa0a6; background: transparent; color: var(--soft); }
 
   /* three stacks side by side, standing on the same floor */
   .cols {
     display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-    column-gap: 30px; row-gap: 14px; margin: 0 8px 20px 0;
+    column-gap: 30px; row-gap: 14px; margin: 0 0 20px;
   }
   .cols > .stack { align-self: end; margin: 0; }
   .cols .layer { justify-content: center; text-align: center; font-weight: 600; }
-  .layer.app { background: #ffffff; color: var(--ink); border-color: var(--blue); }
-  .layer.guard { background: var(--ci); border-color: var(--ci); color: #ffffff; font-weight: 700; }
+  .layer.guard { font-weight: 700; }
   .cap { font-size: 18px; line-height: 1.35; color: var(--soft); }
   .cap b { display: block; font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; color: var(--ink); }
-  .cap code { display: block; margin-top: 6px; padding: 0; background: none; font-size: 15px; color: var(--red-ink); }
+  .cap code { display: block; margin-top: 6px; padding: 0; background: none; font-size: 15px; color: var(--blue-ink); }
+
+  /* colour families. Grey: yours, at rest. Green: stored, or the good path.
+     Red: lost or rebuilt. Yellow: new and on trial. Keep these last. */
+  .c-ink, .layer { --f: #f1f3f4; --c: #9aa0a6; --ct: #202124; --cs: #5f6368; }
+  .c-green, .layer.hit, .time .end { --f: #e6f4ea; --c: #34a853; --ct: #0d652d; --cs: #188038; }
+  .c-red, .layer.miss, .layer.rw, .time .deep { --f: #fce8e6; --c: #ea4335; --ct: #a50e0e; --cs: #c5221f; }
+  .c-yellow { --f: #fef7e0; --c: #f9ab00; --ct: #8d4e00; --cs: #b06000; }
+  .layer.app { --f: #e8f0fe; --c: #4285f4; --ct: #174ea6; --cs: #1967d2; }
 ---
 
 <!-- _class: lead -->
@@ -375,19 +379,19 @@ Open with the finished service already running in a browser tab. Everyone will h
 ## From source code to a public URL
 
 <div class="flow big">
-<div class="zone"><small>In Cloud Shell</small>
+<div class="zone"><small>Cloud Shell <i>where you type</i></small>
 <div class="flow">
-<div class="box"><small>01</small><b>Code</b>A small Go web server and a Dockerfile</div>
+<div class="box c-ink"><b>Code</b>A small Go web server and a Dockerfile</div>
 <div class="arr"><code>docker build</code></div>
-<div class="box c-red"><small>02</small><b>Image</b>Read-only layers around one binary</div>
+<div class="box c-ink"><b>Image</b>Read-only layers around one binary</div>
 </div>
 </div>
 <div class="arr"><code>docker push</code></div>
-<div class="zone"><small>On Google Cloud</small>
+<div class="zone"><small>Google Cloud <i>your project</i></small>
 <div class="flow">
-<div class="box c-green"><small>03</small><b>Registry</b>Stored and versioned in Artifact Registry</div>
+<div class="box c-green"><b>Registry</b>Stored and versioned in Artifact Registry</div>
 <div class="arr"><code>gcloud run deploy</code></div>
-<div class="box"><small>04</small><b>Cloud Run</b>Running behind a public HTTPS URL</div>
+<div class="box"><b>Cloud Run</b>Running behind a public HTTPS URL</div>
 </div>
 </div>
 </div>
@@ -395,31 +399,33 @@ Open with the finished service already running in a browser tab. Everyone will h
 > **Result:** an HTTPS endpoint that autoscales and drops to zero when idle.
 
 <!--
-This is the whole workshop on one slide. Each arrow is one command, and docker push is the moment the image leaves Cloud Shell. The two deep dives sit between boxes 2 and 3 (layers) and after box 4 (Cloud Run internals).
+This is the whole workshop on one slide. Each arrow is one command, and docker push is the moment the image leaves Cloud Shell. Grey is what sits on your side, green is what is stored, blue is what runs: the same colours come back on every diagram. The two deep dives sit between Image and Registry (layers) and after Cloud Run (its internals).
 -->
 
 ---
 
-<!-- _class: cards -->
 <!-- _footer: '**Code** › Image › Registry › Cloud Run' -->
 
 ###### The app
 
 ## A service that describes itself
 
-- **Identity**
-  Revision, instance and uptime in every answer `GET /stats`
-- **Goroutines**
-  Thousands released at once, collected over one channel `GET /burst?n=10000`
-- **One binary**
-  The web page is compiled into the Go executable `//go:embed`
-- **Clean exit**
-  Drains requests and logs a goodbye on shutdown `SIGTERM`
+<div class="flow">
+<div class="box c-ink slim"><small>Anyone</small><b>Browser</b>or <code>curl</code></div>
+<div class="arr"><code>HTTP :8080</code></div>
+<div class="box"><small>One Go file, standard library only</small><b>./server</b>About 150 lines. On <code>SIGTERM</code> it drains its requests, logs a goodbye and exits.</div>
+<div class="arr join"><code>three routes</code></div>
+<div class="fork">
+<div class="box"><b>GET /</b>The web page, compiled into the binary with <code>//go:embed</code></div>
+<div class="box"><b>GET /stats</b>Revision, instance and uptime in every answer</div>
+<div class="box"><b>GET /burst?n=10000</b>Thousands of goroutines released at once, collected over one channel</div>
+</div>
+</div>
 
-> One Go file, standard library only, about 150 lines.
+> The page it serves draws its own request path, live, from these routes.
 
 <!--
-Show the running page here. It draws its own request path and its own insides, so scroll through the three diagrams. Each card pays off later: identity in the traffic split, the binary in the multi-stage build, the clean exit in PID 1. On a one-CPU test machine 10,000 goroutines finished in 12 to 40 ms, and each parked goroutine cost about 3 kB, which is why the endpoint caps n at 50,000.
+Show the running page here. It draws its own request path and its own insides, so scroll through the three diagrams. Each box pays off later: identity in the traffic split, the binary in the multi-stage build, the clean exit in PID 1. On a one-CPU test machine 10,000 goroutines finished in 12 to 40 ms, and each parked goroutine cost about 3 kB, which is why the endpoint caps n at 50,000.
 -->
 
 ---
@@ -534,11 +540,11 @@ docker run -p 8080:8080 hello
 <div class="flow mini wide">
 <div class="box c-ink"><small>You write</small><b>Dockerfile</b></div>
 <div class="arr"><code>docker build</code></div>
-<div class="box c-red"><small>Image</small><b>hello</b></div>
+<div class="box c-ink"><small>Image</small><b>hello</b></div>
 <div class="arr"><code>docker run</code></div>
-<div class="box c-green"><small>Container</small><b>./server on :8080</b></div>
+<div class="box"><small>Container</small><b>./server on :8080</b></div>
 <div class="arr"><code>-p 8080:8080</code></div>
-<div class="box"><small>Your browser</small><b>Web Preview</b></div>
+<div class="box c-ink"><small>Your browser</small><b>Web Preview</b></div>
 </div>
 
 Five instructions, five layers. Their order decides how fast the next build is.
@@ -681,7 +687,6 @@ Optional detail slide. This is why the Dockerfiles in this deck use the JSON arr
 
 ---
 
-<!-- _class: facts -->
 <!-- footer: 'Code › Image › **Registry** › Cloud Run' -->
 
 ###### Step 2 · minutes 22–32
@@ -698,15 +703,26 @@ gcloud run deploy hello --image $REPO/hello:v1 \
   --region europe-west1 --allow-unauthenticated
 ```
 
-- **Artifact Registry**
-  A private home for your images, per region.
-- **Revision**
-  Every deploy is an immutable snapshot.
-- **Service URL**
-  HTTPS, load balancing and autoscaling included.
+<div class="flow">
+<div class="zone"><small>Cloud Shell</small>
+<div class="flow">
+<div class="box c-ink"><small>Image</small><b>hello:slim</b>What you just built</div>
+</div>
+</div>
+<div class="arr"><code>docker push</code></div>
+<div class="zone wide"><small>Google Cloud <i>europe-west1</i></small>
+<div class="flow">
+<div class="box c-green"><small>Artifact Registry</small><b>hello:v1</b>A private home for your images</div>
+<div class="arr"><code>gcloud run deploy</code></div>
+<div class="box"><small>Cloud Run service</small><b>hello</b>Revision 1, an immutable snapshot</div>
+</div>
+</div>
+<div class="arr back"><code>HTTPS</code></div>
+<div class="box c-ink"><small>Anyone</small><b>Browser</b>Opens the service URL</div>
+</div>
 
 <!--
-The setup script has already created the workshop repository and run gcloud auth configure-docker for the region. It also prints the REPO line, so attendees can paste it. Checkpoint: everyone opens their own run.app URL.
+Read the picture left to right, one command per arrow. The image is copied twice: docker push sends it to the registry, and the deploy makes Cloud Run fetch it from there. Nothing runs in the registry. The URL comes with HTTPS, load balancing and autoscaling. The setup script has already created the workshop repository and run gcloud auth configure-docker for the region. It also prints the REPO line, so attendees can paste it. Checkpoint: everyone opens their own run.app URL.
 -->
 
 ---
@@ -734,11 +750,11 @@ gcloud run deploy hello --image $REPO/hello:v2 \
   A tag gives a revision its own URL before it takes any traffic.
 
 <div class="flow mini">
-<div class="box"><small>Tag · can move</small><b>hello:v1</b></div>
+<div class="box c-ink"><small>Tag · can move</small><b>hello:v1</b></div>
 <div class="arr short"><code>points to</code></div>
-<div class="box c-ink"><small>Digest · fixed</small><b>sha256:9f2c…</b></div>
+<div class="box c-green"><small>Digest · fixed</small><b>sha256:9f2c…</b></div>
 <div class="arr short back"><code>pinned to</code></div>
-<div class="box c-green"><small>Revision</small><b>hello-00001</b></div>
+<div class="box"><small>Revision</small><b>hello-00001</b></div>
 </div>
 
 <!--
@@ -755,13 +771,15 @@ Optional detail slide. The picture is the point: the revision holds on to the di
 ## Inside Cloud Run
 
 <div class="flow mini">
-<div class="box c-ink"><small>Anyone</small><b>Browser</b></div>
+<div class="box c-ink slim"><small>Anyone</small><b>Browser</b></div>
 <div class="arr short"><code>HTTPS</code></div>
+<div class="zone"><small>Cloud Run service hello <i>picks a revision, scales it</i></small>
+<div class="flow">
 <div class="box"><small>Google front end</small><b>hello-….run.app</b>TLS and load balancing</div>
-<div class="arr short"></div>
-<div class="box c-red"><small>Cloud Run service</small><b>hello</b>picks a revision, scales it</div>
 <div class="arr short"><code>$PORT</code></div>
 <div class="group"><small>Revision hello-00001 · 0 to N containers</small><div class="insts"><span>./server</span><span>./server</span><span class="ghost">or none</span></div></div>
+</div>
+</div>
 </div>
 
 - **Scale to zero**
@@ -810,7 +828,7 @@ On your laptop a container shares the host kernel. With many tenants on one mach
 <div class="cols">
 <div class="stack"><small>Your laptop</small><div class="layer app">your container</div><div class="layer">host kernel</div></div>
 <div class="cap"><b>Plain Docker</b>The container talks to the host kernel directly.</div>
-<div class="stack"><small>Cloud Run · first generation</small><div class="layer app">your container</div><div class="layer guard c-red">gVisor, a kernel in user space</div><div class="layer">host kernel</div></div>
+<div class="stack"><small>Cloud Run · first generation</small><div class="layer app">your container</div><div class="layer guard c-yellow">gVisor, a kernel in user space</div><div class="layer">host kernel</div></div>
 <div class="cap"><b>gVisor</b>Intercepts system calls. Fast cold starts, a few calls missing. <code>--execution-environment gen1</code></div>
 <div class="stack"><small>Cloud Run · second generation</small><div class="layer app">your container</div><div class="layer guard c-green">microVM with its own Linux kernel</div><div class="layer">host kernel</div></div>
 <div class="cap"><b>MicroVM</b>Full compatibility, faster CPU and network, slower cold starts. <code>--execution-environment gen2</code></div>
@@ -833,7 +851,7 @@ Optional detail slide. This closes the loop with the mental model: a container i
 <div class="arr join"><code>Cloud Run picks</code></div>
 <div class="fork">
 <div class="box"><em>50%</em><small>Revision 1</small><b>hello-00001</b>The version everyone has now</div>
-<div class="box c-green"><em>50%</em><small>Revision 2 · tag canary</small><b>hello-00002</b>The change you just deployed. Also at its own URL: <code>canary---hello-….run.app</code></div>
+<div class="box c-yellow"><em>50%</em><small>Revision 2 · tag canary</small><b>hello-00002</b>The change you just deployed. Also at its own URL: <code>canary---hello-….run.app</code></div>
 </div>
 </div>
 
@@ -878,7 +896,7 @@ Send this slide with the invitation. Billing is the step that blocks people on t
 
 ---
 
-<!-- _class: facts green -->
+<!-- _class: facts pair green -->
 
 ###### Wrap-up · minutes 40–45
 
@@ -889,8 +907,20 @@ gcloud run services delete hello --region europe-west1
 gcloud artifacts repositories delete workshop --location europe-west1
 ```
 
-- **Deploy from source**
-  Let Cloud Run build the image for you. `gcloud run deploy --source .`
+<div class="flow mini">
+<div class="box c-ink"><small>Next time</small><b>Your code</b>A Dockerfile is optional</div>
+<div class="arr long"><code>gcloud run deploy --source .</code></div>
+<div class="zone wide"><small>Google Cloud <i>does the rest</i></small>
+<div class="flow">
+<div class="box c-ink"><b>Cloud Build</b>builds the image</div>
+<div class="arr short"></div>
+<div class="box c-green"><b>Registry</b>stores it</div>
+<div class="arr short"></div>
+<div class="box"><b>Cloud Run</b>serves it</div>
+</div>
+</div>
+</div>
+
 - **Automate the pipeline**
   Build and deploy on every git push with Cloud Build.
 - **Add real dependencies**
