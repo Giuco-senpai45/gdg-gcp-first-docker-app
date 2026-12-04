@@ -24,7 +24,7 @@ container it runs in:
 
 On `SIGTERM` it finishes the requests in flight, logs a goodbye and exits.
 
-## Step 0: setup (before minute 0)
+## Step 0: setup
 
 Open [Cloud Shell](https://shell.cloud.google.com), then:
 
@@ -36,8 +36,9 @@ gcloud config set project YOUR_PROJECT_ID
 export REPO=europe-west1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/workshop
 ```
 
-`setup.sh` enables Cloud Run and Artifact Registry, creates an image
-repository called `workshop`, and lets Docker push to it.
+`setup.sh` enables Cloud Run, Artifact Registry and Cloud Build, creates an
+image repository called `workshop`, and lets Docker push to it. Cloud Build is
+the plan B for Step 2.
 
 Would you rather keep the settings in a file? `.env.example` holds the
 project, the region and `$REPO`. Use it in place of the `gcloud config set
@@ -51,68 +52,9 @@ source .env
 
 Run `source .env` again in every new Cloud Shell tab.
 
-## Step 1: a first image and a first container (minutes 5–15)
+## Step 1: an image and a container
 
 Create a file named `Dockerfile`:
-
-```dockerfile
-FROM golang:1.27
-WORKDIR /app
-COPY . .
-RUN go build -o server .
-CMD ["./server"]
-```
-
-Build it and run it:
-
-```bash
-docker build -t hello .
-docker run -d --name hello -p 8080:8080 hello
-```
-
-Click **Web Preview → Preview on port 8080** in the Cloud Shell toolbar.
-
-Stuck? `git checkout step-1-first-image`
-
-### Under the hood: a container is a process
-
-```bash
-docker top hello                                  # the server, seen from the host
-PID=$(docker inspect -f '{{.State.Pid}}' hello)
-sudo ls -l /proc/$PID/ns                          # the namespaces it lives in
-docker run --rm alpine uname -r                   # same kernel inside and outside
-docker stop hello                                 # sends SIGTERM: read the logs
-docker logs hello
-docker rm hello
-```
-
-## Step 2: layers and the build cache (minutes 15–22)
-
-```bash
-docker history hello
-```
-
-Each instruction is a layer. Change one line in `main.go` and build again:
-`go build` runs from scratch, because `COPY . .` changed and everything after
-it is rebuilt. Put what changes least first:
-
-```dockerfile
-FROM golang:1.27
-WORKDIR /app
-COPY go.* ./
-RUN go mod download
-COPY . .
-RUN go build -o server .
-CMD ["./server"]
-```
-
-Build twice and watch for `CACHED` in the output.
-
-Stuck? `git checkout step-2-layer-cache`
-
-## Step 3: multi-stage build (minutes 15–22)
-
-Build with the toolchain, ship without it:
 
 ```dockerfile
 # Stage 1: build with the full Go toolchain
@@ -129,19 +71,50 @@ COPY --from=build /server /server
 CMD ["/server"]
 ```
 
+Build it and run it:
+
 ```bash
-docker build -t hello:slim .
-docker images hello
+docker build -t hello .
+docker run -d --name hello -p 8080:8080 hello
 ```
 
-Compare the two sizes.
+Click **Web Preview → Preview on port 8080** in the Cloud Shell toolbar.
 
-Stuck? `git checkout step-3-multi-stage`
+Stuck? `git checkout origin/step-3-multi-stage -- Dockerfile` gives you this
+file.
 
-## Step 4: ship it (minutes 22–32)
+### Under the hood: a container is a process
 
 ```bash
-docker tag hello:slim $REPO/hello:v1
+docker top hello                                  # the server, seen from the host
+PID=$(docker inspect -f '{{.State.Pid}}' hello)
+sudo ls -l /proc/$PID/ns                          # the namespaces it lives in
+docker run --rm alpine uname -r                   # same kernel inside and outside
+docker stop hello                                 # sends SIGTERM: read the logs
+docker logs hello
+docker rm hello
+```
+
+### Why the Dockerfile looks like this
+
+- **Two stages.** The first `FROM` brings the Go compiler and weighs about
+  1 GB. The second one is what ships. `COPY --from=build` carries one file
+  across, the compiled binary, and the rest of the first stage is left behind.
+- **`go.mod` before the rest.** Each instruction is a layer, and Docker reuses
+  a layer until its input changes. Dependencies change rarely and code changes
+  often, so the dependencies are copied and downloaded first.
+
+```bash
+docker images hello       # about 20 MB
+docker history hello      # the layers of the image that ships
+```
+
+Change one line in `main.go`, build again and look for `CACHED` in the output.
+
+## Step 2: ship it
+
+```bash
+docker tag hello $REPO/hello:v1
 docker push $REPO/hello:v1
 
 gcloud run deploy hello --image $REPO/hello:v1 \
@@ -150,7 +123,18 @@ gcloud run deploy hello --image $REPO/hello:v1 \
 
 Open the URL that `gcloud` prints. The page now shows a real revision name.
 
-## Step 5: two revisions, one URL (minutes 32–40)
+Does `docker push` stop with `connect: connection refused`? Cloud Shell could
+not reach the registry; your login and project are fine. Plan B: Cloud Build
+builds the image from this folder and pushes it from inside Google Cloud.
+
+```bash
+gcloud builds submit --tag $REPO/hello:v1
+```
+
+Wait for `STATUS: SUCCESS`, then run the same `gcloud run deploy`. Without a
+pushed image the deploy fails with `Image ... not found`.
+
+## Step 3: two revisions, one URL
 
 Change the `message` constant in `main.go`, then build and push version 2:
 
@@ -158,6 +142,8 @@ Change the `message` constant in `main.go`, then build and push version 2:
 docker build -t $REPO/hello:v2 .
 docker push $REPO/hello:v2
 ```
+
+Push refused again? Plan B: `gcloud builds submit --tag $REPO/hello:v2`.
 
 Deploy it without sending it any traffic. The tag gives it a URL of its own:
 
@@ -180,9 +166,10 @@ When you are happy with version 2:
 gcloud run services update-traffic hello --region europe-west1 --to-latest
 ```
 
-Stuck? `git checkout step-4-second-revision` has the changed message.
+Stuck? `git checkout origin/step-4-second-revision -- main.go` changes the
+message for you.
 
-## Cleanup (minutes 40–45)
+## Cleanup
 
 An idle Cloud Run service costs nothing for compute, but stored images can.
 
@@ -197,28 +184,8 @@ An idle Cloud Run service costs nothing for compute, but stored images can.
 | Deploy fails: the container did not listen on the port | The server binds to `127.0.0.1` or ignores `$PORT`. Listen on `0.0.0.0:$PORT`. |
 | `exec format error` in the Cloud Run logs | The image was built on an ARM laptop. Cloud Run needs `linux/amd64`. Build in Cloud Shell or pass `--platform linux/amd64`. |
 | `docker push` is denied | `setup.sh` did not run, or `$REPO` is not set in this shell. Run `source .env`, or paste the `export REPO` line again. |
+| `docker push` says `connect: connection refused` | Cloud Shell cannot reach the registry. Use plan B from Step 2: `gcloud builds submit --tag $REPO/hello:v1`. |
+| Deploy fails: `Image ... not found` | The image never reached the registry. Push it, or run plan B, before you deploy. |
+| `gcloud builds submit` says `PERMISSION_DENIED` | Cloud Build was enabled moments ago. Wait two minutes and run it again. |
 | The page never changes revision | No traffic split is active. Check `gcloud run services describe hello`. |
 | `docker stop` takes 10 seconds | The Dockerfile uses shell form (`CMD ./server`), so the server is not PID 1 and never receives `SIGTERM`. |
-
-## For the instructor
-
-- **Branches.** `main` is the starting point and has no Dockerfile. Each
-  `step-*` branch adds one commit on top of the previous one, so anyone who
-  falls behind can check out the next checkpoint.
-- **Slides.** `slides/slides.md` is a [Marp](https://marp.app) deck. Open it
-  in VS Code with the Marp extension, or export it:
-
-  ```bash
-  npx @marp-team/marp-cli slides/slides.md --pdf --allow-local-files
-  ```
-
-  The diagrams are plain HTML and CSS inside the Markdown, so they need no
-  extra files. The two logos are images: put `gdg-mark.png` and
-  `gdg-on-campus-ubb.png` in `slides/assets/`. Without `--allow-local-files`
-  the export leaves them out.
-
-- **Timing.** The slides marked *Under the hood* are optional. Pick two or
-  three; all of them do not fit in 45 minutes.
-- **Before the session.** Run every command in this file in a fresh Cloud
-  Shell. The `/proc/$PID/ns` commands and `GOMAXPROCS` under `--cpus` in
-  particular were not tested in Cloud Shell when this repo was written.

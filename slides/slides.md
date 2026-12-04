@@ -338,6 +338,11 @@ style: |
   .cap { font-size: 18px; line-height: 1.35; color: var(--soft); }
   .cap b { display: block; font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 700; color: var(--ink); }
   .cap code { display: block; margin-top: 6px; padding: 0; background: none; font-size: 15px; color: var(--blue-ink); }
+  .cap i { display: block; font-style: normal; font-size: 14px; font-weight: 700; color: var(--ink); }
+
+  /* the same columns, with layers that carry a label on the right */
+  .cols.lined .layer { justify-content: space-between; text-align: left; font-weight: 400; }
+  .layer.fat { padding-top: 28px; padding-bottom: 28px; } /* the bulky one */
 
   /* colour families. Grey: yours, at rest. Green: stored, or the good path.
      Red: lost or rebuilt. Yellow: new and on trial. Keep these last. */
@@ -352,7 +357,7 @@ style: |
 <!-- _paginate: false -->
 <!-- _header: '' -->
 
-![GDG On Campus UBB](assets/gdg-on-campus-ubb.png)
+![GDG](assets/gdg-on-campus-ubb.png)
 
 ###### GDG workshop · hands-on
 
@@ -364,7 +369,7 @@ $ docker push
 $ gcloud run deploy
 ```
 
-GDG On Campus UBB · [Date] · [Speaker]
+GDG · [05.12.2026] · [Ardelean Daniel]
 
 <!--
 Open with the finished service already running in a browser tab. Everyone will have their own URL like this one by minute 32.
@@ -413,7 +418,7 @@ This is the whole workshop on one slide. Each arrow is one command, and docker p
 <div class="flow">
 <div class="box c-ink slim"><small>Anyone</small><b>Browser</b>or <code>curl</code></div>
 <div class="arr"><code>HTTP :8080</code></div>
-<div class="box"><small>One Go file, standard library only</small><b>./server</b>About 150 lines. On <code>SIGTERM</code> it drains its requests, logs a goodbye and exits.</div>
+<div class="box"><small>One Go file, standard library only</small><b>./server</b>On <code>SIGTERM</code> it drains its requests, logs a goodbye and exits.</div>
 <div class="arr join"><code>three routes</code></div>
 <div class="fork">
 <div class="box"><b>GET /</b>The web page, compiled into the binary with <code>//go:embed</code></div>
@@ -462,7 +467,7 @@ The bar is to scale: one minute is one unit of width. The two red blocks are the
 <!-- _paginate: false -->
 <!-- _header: '' -->
 
-###### Mental model · minutes 0–5
+###### Mental model
 
 ## A container is an isolated process.
 
@@ -480,15 +485,58 @@ No virtual machine and no guest kernel: the container is the third process in th
 
 ---
 
+<!-- _class: two -->
+<!-- footer: 'Code › **Image** › Registry › Cloud Run' -->
+
+###### Step 1
+
+## A first image and a first container
+
+```dockerfile
+# Dockerfile
+FROM golang:1.27 AS build
+WORKDIR /app
+COPY go.* ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /server .
+
+FROM gcr.io/distroless/static-debian12
+COPY --from=build /server /server
+CMD ["/server"]
+```
+
+```bash
+# Cloud Shell
+docker build -t hello .
+docker run -d --name hello -p 8080:8080 hello
+
+# Web Preview → port 8080
+```
+
+<div class="flow mini wide">
+<div class="box c-ink"><small>You write</small><b>Dockerfile</b></div>
+<div class="arr"><code>docker build</code></div>
+<div class="box c-ink"><small>Image</small><b>hello</b></div>
+<div class="arr"><code>docker run</code></div>
+<div class="box"><small>Container</small><b>./server on :8080</b></div>
+<div class="arr"><code>-p 8080:8080</code></div>
+<div class="box c-ink"><small>Your browser</small><b>Web Preview</b></div>
+</div>
+
+<!--
+Attendees clone the starter repo, write the Dockerfile with you, then build and run. It has two FROM lines: the first stage compiles, the second is what ships. The next slides explain why it is written this way, so do not stop on it here. Checkpoint: everyone sees the app through Web Preview before moving on.
+-->
+
+---
+
 <!-- _class: split dive -->
 
-###### Under the hood · minutes 0–5
+###### Under the hood
 
 ## A container on the host
 
 ```bash
-docker run -d --name hello -p 8080:8080 hello
-
 # the server, seen from the host
 docker top hello
 
@@ -513,51 +561,9 @@ Optional detail slide, about one minute. Run the commands live: the server shows
 
 ---
 
-<!-- _class: two -->
-<!-- footer: 'Code › **Image** › Registry › Cloud Run' -->
-
-###### Step 1 · minutes 5–15
-
-## A first image and a first container
-
-```dockerfile
-# Dockerfile
-FROM golang:1.27
-WORKDIR /app
-COPY . .
-RUN go build -o server .
-CMD ["./server"]
-```
-
-```bash
-# Cloud Shell
-docker build -t hello .
-docker run -p 8080:8080 hello
-
-# Web Preview → port 8080
-```
-
-<div class="flow mini wide">
-<div class="box c-ink"><small>You write</small><b>Dockerfile</b></div>
-<div class="arr"><code>docker build</code></div>
-<div class="box c-ink"><small>Image</small><b>hello</b></div>
-<div class="arr"><code>docker run</code></div>
-<div class="box"><small>Container</small><b>./server on :8080</b></div>
-<div class="arr"><code>-p 8080:8080</code></div>
-<div class="box c-ink"><small>Your browser</small><b>Web Preview</b></div>
-</div>
-
-Five instructions, five layers. Their order decides how fast the next build is.
-
-<!--
-Attendees clone the starter repo, write the Dockerfile with you, then build and run. Checkpoint: everyone sees the app through Web Preview before moving on.
--->
-
----
-
 <!-- _class: split dive -->
 
-###### Under the hood · minutes 15–22
+###### Under the hood
 
 ## Anatomy of an image
 
@@ -565,10 +571,8 @@ Attendees clone the starter repo, write the Dockerfile with you, then build and 
 <small>One running container, as the overlay filesystem stacks it</small>
 <div class="layer rw"><code>container layer</code><i>writable</i></div>
 <div class="brace"><span>image</span>
-<div class="layer"><code>RUN go build -o server .</code><i>read-only</i></div>
-<div class="layer"><code>COPY . .</code><i>read-only</i></div>
-<div class="layer"><code>RUN go mod download</code><i>read-only</i></div>
-<div class="layer"><code>FROM golang:1.27</code><i>read-only</i></div>
+<div class="layer"><code>COPY --from=build /server /server</code><i>read-only</i></div>
+<div class="layer"><code>FROM gcr.io/distroless/static-debian12</code><i>read-only</i></div>
 </div>
 </div>
 
@@ -580,25 +584,50 @@ Attendees clone the starter repo, write the Dockerfile with you, then build and 
   A file removed in a later layer is still in the image. So is a secret.
 
 <!--
-Optional detail slide. Read the stack bottom-up: the image is the four dark layers, and the container adds the dashed one on top. Demo: docker history hello, then docker diff hello on the running container. The secrets point is the one students remember: RUN rm does not take a file out of an earlier layer.
+Optional detail slide. Read the stack bottom-up: the image is the grey layers, and the container adds the dashed one on top. The base is itself several layers, as docker history shows. Demo: docker history hello, then docker diff hello on the running container. The secrets point is the one students remember: RUN rm does not take a file out of an earlier layer.
+-->
+
+---
+
+<!-- _class: facts dive -->
+
+###### Deep dive
+
+## Two stages, one image
+
+<div class="flow">
+<div class="box c-red"><small>Stage 1 · build</small><b>golang:1.27</b>Compiler, source and module cache. Thrown away after the build.<span class="bar"></span><i>roughly 1 GB</i></div>
+<div class="arr long"><code>COPY --from=build /server</code></div>
+<div class="box c-green"><small>Stage 2 · what ships</small><b>distroless/static</b>One static binary. No shell, no package manager.<span class="bar tiny"></span><i>roughly 20 MB</i></div>
+</div>
+
+- **`FROM … AS build`**
+  Names the first stage. It has everything needed to compile.
+- **`COPY --from=build`**
+  Carries one file across: the compiled binary.
+- **The last `FROM` wins**
+  Only the final stage becomes the image you push.
+
+<!--
+This explains the Dockerfile the room just wrote. Run docker images hello and let attendees read the size out loud, then say what the compiler image weighs: the two bars are drawn to scale. In a test build the sizes were 1.44 GB and 20 MB; Cloud Shell can report somewhat different numbers.
 -->
 
 ---
 
 <!-- _class: split dive -->
 
-###### Deep dive · minutes 15–22
+###### Deep dive
 
 ## Layers and the build cache
 
 <div class="stack">
-<small>A rebuild after editing main.go</small>
-<div class="layer hit"><code>FROM golang:1.27</code><i>cached</i></div>
+<small>Stage 1, rebuilt after editing main.go</small>
+<div class="layer hit"><code>FROM golang:1.27 AS build</code><i>cached</i></div>
 <div class="layer hit"><code>COPY go.* ./</code><i>cached</i></div>
 <div class="layer hit"><code>RUN go mod download</code><i>cached</i></div>
 <div class="cut">main.go changed: the cache stops here</div>
 <div class="layer miss"><code>COPY . .</code><i>rebuilt</i></div>
-<div class="layer miss"><code>RUN go build -o server .</code><i>rebuilt</i></div>
+<div class="layer miss"><code>RUN CGO_ENABLED=0 go build -o /server .</code><i>rebuilt</i></div>
 </div>
 
 - **One instruction, one layer**
@@ -609,45 +638,47 @@ Optional detail slide. Read the stack bottom-up: the image is the four dark laye
   Module downloads stay cached until `go.mod` changes.
 
 <!--
-Demo: run docker history, change one line in main.go and rebuild with the naive Dockerfile, then with this order. Let the room watch the CACHED lines in the build output. This app has no dependencies, so the download step is instant either way: the CACHED labels are what to point at, not the stopwatch.
+This is why go.mod is copied before the rest. Demo: change one line in main.go and rebuild. Let the room watch the CACHED lines in the build output. This app has no dependencies, so the download step is instant either way: the CACHED labels are what to point at, not the stopwatch.
 -->
 
 ---
 
-<!-- _class: split dive -->
+<!-- _class: dive -->
 
-###### Deep dive · minutes 15–22
+###### Deep dive
 
-## Multi-stage builds
+## Why not a shorter Dockerfile?
 
-```dockerfile
-FROM golang:1.27 AS build
-WORKDIR /app
-COPY go.* ./
-RUN go mod download
-COPY . .
-RUN CGO_ENABLED=0 go build -o /server .
-
-FROM gcr.io/distroless/static-debian12
-COPY --from=build /server /server
-CMD ["/server"]
-```
-
-<div class="side">
-<div class="box c-red"><small>Stage 1 · build</small><b>golang:1.27</b>Compiler, source and module cache. Thrown away after the build.<span class="bar"></span><i>roughly 1 GB</i></div>
-<div class="arr down"><code>COPY --from=build</code></div>
-<div class="box c-green"><small>Stage 2 · runtime</small><b>distroless/static</b>One static binary. No shell, no package manager.<span class="bar tiny"></span><i>roughly 20 MB</i></div>
+<div class="cols lined">
+<div class="stack"><small>1 · The shortest one</small>
+<div class="layer miss"><span><code>go build</code> fetch + compile</span><i>every edit</i></div>
+<div class="layer miss"><span><code>COPY . .</code> all the source</span><i>every edit</i></div>
+<div class="layer fat"><span><code>golang:1.27</code> compiler, shell</span><i>base</i></div>
+</div>
+<div class="cap"><b>It works</b>Every edit repeats the download and the compile. The compiler ships with the app.<span class="bar c-red"></span><i>about 1 GB</i></div>
+<div class="stack"><small>2 · Dependencies first</small>
+<div class="layer miss"><span><code>go build</code> compile only</span><i>every edit</i></div>
+<div class="layer miss"><span><code>COPY . .</code> all the source</span><i>every edit</i></div>
+<div class="layer hit"><span><code>go mod download</code></span><i>cached</i></div>
+<div class="layer fat"><span><code>golang:1.27</code> compiler, shell</span><i>base</i></div>
+</div>
+<div class="cap"><b>Faster rebuilds</b>Dependencies are reused until go.mod changes. Same image, same container.<span class="bar c-red"></span><i>about 1 GB</i></div>
+<div class="stack"><small>3 · Multi-stage, the one you wrote</small>
+<div class="layer app"><span><code>/server</code> one static binary</span><i>yours</i></div>
+<div class="layer"><span><code>distroless</code> certificates</span><i>base</i></div>
+</div>
+<div class="cap"><b>A smaller, safer container</b>Compiler, shell and source stay behind in the build stage. Less to push, pull and attack.<span class="bar tiny c-green"></span><i>about 20 MB</i></div>
 </div>
 
 <!--
-Build both versions with different tags and compare them with docker images. Let attendees read the two sizes out loud: the difference is the point of the slide, and the two bars are drawn to scale. In a test build the sizes were 1.44 GB and 20 MB; Cloud Shell can report somewhat different numbers.
+The recap of the deep dive. Nobody types versions 1 and 2 today: this slide is why. Read the columns left to right, bottom layer first. Each column is what ends up inside the image, and so inside every container started from it. Version 2 changes only the build: the image and the container are the same as in version 1, but an edit no longer repeats the dependency download. This app has no dependencies, so the room sees the CACHED labels, not a time difference. Version 3 changes the image itself: the grey slab is gone, and the running container holds one binary with no shell to break into. The bars are to scale. Do not promise faster cold starts: Cloud Run starts large and small images at about the same speed. The gain is in transfer, storage and attack surface.
 -->
 
 ---
 
 <!-- _class: two facts dive -->
 
-###### Under the hood · minutes 15–22
+###### Under the hood
 
 ## PID 1 and signals
 
@@ -689,14 +720,14 @@ Optional detail slide. This is why the Dockerfiles in this deck use the JSON arr
 
 <!-- footer: 'Code › Image › **Registry** › Cloud Run' -->
 
-###### Step 2 · minutes 22–32
+###### Step 2
 
 ## From registry to running service
 
 ```bash
 REPO=europe-west1-docker.pkg.dev/$GOOGLE_CLOUD_PROJECT/workshop
 
-docker tag hello:slim $REPO/hello:v1
+docker tag hello $REPO/hello:v1
 docker push $REPO/hello:v1
 
 gcloud run deploy hello --image $REPO/hello:v1 \
@@ -706,7 +737,7 @@ gcloud run deploy hello --image $REPO/hello:v1 \
 <div class="flow">
 <div class="zone"><small>Cloud Shell</small>
 <div class="flow">
-<div class="box c-ink"><small>Image</small><b>hello:slim</b>What you just built</div>
+<div class="box c-ink"><small>Image</small><b>hello</b>What you just built</div>
 </div>
 </div>
 <div class="arr"><code>docker push</code></div>
@@ -722,14 +753,52 @@ gcloud run deploy hello --image $REPO/hello:v1 \
 </div>
 
 <!--
-Read the picture left to right, one command per arrow. The image is copied twice: docker push sends it to the registry, and the deploy makes Cloud Run fetch it from there. Nothing runs in the registry. The URL comes with HTTPS, load balancing and autoscaling. The setup script has already created the workshop repository and run gcloud auth configure-docker for the region. It also prints the REPO line, so attendees can paste it. Checkpoint: everyone opens their own run.app URL.
+Read the picture left to right, one command per arrow. The image is copied twice: docker push sends it to the registry, and the deploy makes Cloud Run fetch it from there. Nothing runs in the registry. The URL comes with HTTPS, load balancing and autoscaling. The setup script has already created the workshop repository, run gcloud auth configure-docker for the region and enabled Cloud Build for plan B. It also prints the REPO line, so attendees can paste it. If docker push stops with connection refused, go to the next slide, and do not deploy before an image is in the registry: the deploy then fails with Image not found. Checkpoint: everyone opens their own run.app URL.
+-->
+
+---
+
+###### Plan B
+
+## If docker push is refused
+
+```bash
+# instead of docker build + docker push
+gcloud builds submit --tag $REPO/hello:v1
+
+gcloud run deploy hello --image $REPO/hello:v1 \
+  --region europe-west1 --allow-unauthenticated
+```
+
+<div class="flow">
+<div class="zone"><small>Cloud Shell</small>
+<div class="flow">
+<div class="box c-ink"><small>Source</small><b>this folder</b>Dockerfile and code</div>
+</div>
+</div>
+<div class="arr"><code>gcloud builds submit</code></div>
+<div class="zone wide"><small>Google Cloud</small>
+<div class="flow">
+<div class="box"><small>Cloud Build</small><b>build + push</b>Same Dockerfile, inside Google</div>
+<div class="arr short"></div>
+<div class="box c-green"><small>Artifact Registry</small><b>hello:v1</b>The same image</div>
+<div class="arr"><code>gcloud run deploy</code></div>
+<div class="box"><small>Cloud Run service</small><b>hello</b>Nothing else changes</div>
+</div>
+</div>
+</div>
+
+> **connection refused** means Cloud Shell cannot reach the registry. Your login is fine.
+
+<!--
+Show this only if pushes fail. Connection refused can hit the whole room at once, because it is Cloud Shell's route to Artifact Registry. gcloud builds submit uploads the folder, and Cloud Build runs the same Dockerfile and pushes from inside Google Cloud into the same repository, so every later step is unchanged. For v2, swap v1 for v2. Deploy only after the build prints SUCCESS. The line about files not included in the upload is fine: .git stays behind. A PERMISSION_DENIED in the first minutes after Cloud Build was enabled clears by itself: run it again. It is also a preview of the last slide.
 -->
 
 ---
 
 <!-- _class: split rows2 dive -->
 
-###### Under the hood · minutes 22–32
+###### Under the hood
 
 ## Tags, digests and revisions
 
@@ -766,7 +835,7 @@ Optional detail slide. The picture is the point: the revision holds on to the di
 <!-- _class: cards three dive -->
 <!-- footer: 'Code › Image › Registry › **Cloud Run**' -->
 
-###### Deep dive · minutes 32–40
+###### Deep dive
 
 ## Inside Cloud Run
 
@@ -797,7 +866,7 @@ The app draws this same path live, with the real host name, revision and instanc
 
 <!-- _class: contract dive -->
 
-###### Under the hood · minutes 32–40
+###### Under the hood
 
 ## The container contract
 
@@ -819,7 +888,7 @@ Optional detail slide. Pick two rows to tell as stories: the 127.0.0.1 bind and 
 
 <!-- _class: dive -->
 
-###### Under the hood · minutes 32–40
+###### Under the hood
 
 ## The sandbox around your container
 
@@ -842,7 +911,7 @@ Optional detail slide. This closes the loop with the mental model: a container i
 
 <!-- _class: dive -->
 
-###### Deep dive · minutes 32–40
+###### Deep dive
 
 ## Two revisions, one URL
 
@@ -866,39 +935,10 @@ Attendees change the message, deploy v2 with the canary tag, split traffic, then
 
 ---
 
-<!-- _class: split rev green -->
+<!-- _class: facts pair green -->
 <!-- footer: '' -->
 
-###### Before the workshop
-
-## What you need to bring
-
-- **A Google account**
-  Any personal account works.
-- **A project with billing enabled**
-  Create it before the session. Ask the organizers about credits.
-- **A laptop with a modern browser**
-  Nothing to install. Everything runs in Cloud Shell.
-
-```text
-# preinstalled in Cloud Shell
-
-docker
-gcloud
-git
-go
-code editor
-```
-
-<!--
-Send this slide with the invitation. Billing is the step that blocks people on the day, so pair up anyone who could not enable it.
--->
-
----
-
-<!-- _class: facts pair green -->
-
-###### Wrap-up · minutes 40–45
+###### Wrap-up
 
 ## Cleanup and next steps
 

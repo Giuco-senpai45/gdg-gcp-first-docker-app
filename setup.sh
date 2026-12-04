@@ -3,7 +3,7 @@
 #
 #   ./setup.sh
 #
-# It enables the two APIs we need, creates a Docker repository named
+# It enables the three APIs we need, creates a Docker repository named
 # "workshop" in Artifact Registry, lets Docker push to it, and makes the
 # region the default for Cloud Run commands.
 set -euo pipefail
@@ -19,9 +19,12 @@ fi
 echo "Project: ${PROJECT}"
 echo "Region:  ${REGION}"
 
-echo "Enabling Cloud Run and Artifact Registry (this can take a minute)..."
+# Cloud Build is plan B when docker push from Cloud Shell is refused. Enabling
+# it here, not at first use, skips the PERMISSION_DENIED a just-enabled API
+# gives for a minute or two.
+echo "Enabling Cloud Run, Artifact Registry and Cloud Build (this can take a minute)..."
 gcloud services enable run.googleapis.com artifactregistry.googleapis.com \
-  --project "${PROJECT}"
+  cloudbuild.googleapis.com --project "${PROJECT}"
 
 if gcloud artifacts repositories describe workshop \
   --project "${PROJECT}" --location "${REGION}" >/dev/null 2>&1; then
