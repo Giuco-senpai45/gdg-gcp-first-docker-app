@@ -344,6 +344,22 @@ style: |
   .cols.lined .layer { justify-content: space-between; text-align: left; font-weight: 400; }
   .layer.fat { padding-top: 28px; padding-bottom: 28px; } /* the bulky one */
 
+  /* three Dockerfiles side by side, as code. Red lines run again after an
+     edit to main.go, and .cut marks where the build cache stops */
+  .dfs { /* label, code, caption: each row shared, so the three columns line up */
+    display: grid; grid-template-rows: auto auto auto; grid-auto-flow: column;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr);
+    column-gap: 24px; row-gap: 8px;
+  }
+  .dfs > small { display: block; font-size: 15px; font-weight: 600; color: var(--soft); }
+  .df { padding: 12px 16px; border-radius: 14px; background: var(--night); margin-bottom: 6px; }
+  .df code { display: block; white-space: pre; padding: 0; background: none; color: #ffffff; font-size: 15px; line-height: 1.5; }
+  .df code.re { color: var(--red-soft); }
+  .df .cut { color: var(--red-soft); font-size: 13px; margin: 2px 0; }
+  .df .cut::before, .df .cut::after { border-top-color: var(--red-soft); }
+  .dfs .cap { font-size: 16px; }
+  .dfs .cap b { font-size: 20px; }
+
   /* colour families. Grey: yours, at rest. Green: stored, or the good path.
      Red: lost or rebuilt. Yellow: new and on trial. Keep these last. */
   .c-ink, .layer { --f: #f1f3f4; --c: #9aa0a6; --ct: #202124; --cs: #5f6368; }
@@ -437,15 +453,13 @@ Show the running page here. It draws its own request path and its own insides, s
 
 ###### The plan
 
-## 45 minutes at a glance
-
 <div class="time">
-<span class="m5"><b>0–5</b>Mental model</span>
-<span class="m10"><b>5–15</b>Build and run</span>
-<span class="m7 deep"><b>15–22</b>Deep dive: layers</span>
-<span class="m10"><b>22–32</b>Ship it</span>
-<span class="m8 deep"><b>32–40</b>Deep dive: Cloud Run</span>
-<span class="m5 end"><b>40–45</b>Wrap-up</span>
+<span class="m5">Mental model</span>
+<span class="m10">Build and run</span>
+<span class="m7 deep">Deep dive: layers</span>
+<span class="m10">Ship it</span>
+<span class="m8 deep">Deep dive: Cloud Run</span>
+<span class="m5 end">Wrap-up</span>
 </div>
 
 | Minutes | Block | What happens |
@@ -526,6 +540,56 @@ docker run -d --name hello -p 8080:8080 hello
 
 <!--
 Attendees clone the starter repo, write the Dockerfile with you, then build and run. It has two FROM lines: the first stage compiles, the second is what ships. The next slides explain why it is written this way, so do not stop on it here. Checkpoint: everyone sees the app through Web Preview before moving on.
+-->
+
+---
+
+###### How we got here
+
+## Three Dockerfiles, one keeper
+
+<div class="dfs">
+<small>1 · The shortest one</small>
+<div class="df">
+<code>FROM golang:1.27</code>
+<code>WORKDIR /app</code>
+<div class="cut">main.go changed</div>
+<code class="re">COPY . .</code>
+<code class="re">RUN go build -o server .</code>
+<code class="re">CMD ["./server"]</code>
+</div>
+<div class="cap"><b>Slow and heavy</b>Every edit downloads all modules and compiles again. The compiler ships too.<span class="bar c-red"></span><i>about 1 GB</i></div>
+<small>2 · Dependencies first</small>
+<div class="df">
+<code>FROM golang:1.27</code>
+<code>WORKDIR /app</code>
+<code>COPY go.* ./</code>
+<code>RUN go mod download</code>
+<div class="cut">main.go changed</div>
+<code class="re">COPY . .</code>
+<code class="re">RUN go build -o server .</code>
+<code class="re">CMD ["./server"]</code>
+</div>
+<div class="cap"><b>Fast, still heavy</b>Modules stay cached until go.mod changes, so an edit only recompiles.<span class="bar c-red"></span><i>about 1 GB</i></div>
+<small>3 · Multi-stage, the one you wrote</small>
+<div class="df">
+<code>FROM golang:1.27 AS build</code>
+<code>WORKDIR /app</code>
+<code>COPY go.* ./</code>
+<code>RUN go mod download</code>
+<div class="cut">main.go changed</div>
+<code class="re">COPY . .</code>
+<code class="re">RUN CGO_ENABLED=0 go build -o /server .</code>
+<code> </code>
+<code>FROM gcr.io/distroless/static-debian12</code>
+<code class="re">COPY --from=build /server /server</code>
+<code class="re">CMD ["/server"]</code>
+</div>
+<div class="cap"><b>Fast and small</b>Same cache as 2, but only the binary leaves the build stage: no compiler, no shell, no source.<span class="bar tiny c-green"></span><i>about 20 MB</i></div>
+</div>
+
+<!--
+Show this right after the room has written the multi-stage Dockerfile: it is how we got there. Each column is a whole Dockerfile, and the red lines run again after an edit to main.go, because a changed COPY . . invalidates every layer after it. Version 1 is what everyone writes first: each edit makes go build fetch every module and compile, and the image keeps the whole Go toolchain. Version 2 copies go.mod first and downloads the modules in a layer of their own, so an edit only recompiles, but the image is still the toolchain. Version 3 keeps that cache in a build stage and ships only the static binary on distroless. CGO_ENABLED=0 makes the binary static, so it runs without a C library. This app has no dependencies, so the gain of version 2 shows up as CACHED lines, not as seconds. To demo it, take a version from its branch, for example git checkout origin/step-2-layer-cache -- Dockerfile, edit main.go and build again; git checkout origin/step-3-multi-stage -- Dockerfile brings ours back. The deep dive returns to layers and stages, and Why not a shorter Dockerfile? is the recap.
 -->
 
 ---
