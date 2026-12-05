@@ -360,6 +360,26 @@ style: |
   .dfs .cap { font-size: 16px; }
   .dfs .cap b { font-size: 20px; }
 
+  /* a container on the host: processes side by side on one kernel. The
+     dashed fence is a container's namespaces and cgroups; .trio holds the
+     three commands that prove the picture */
+  .machine { flex: none; margin-bottom: 24px; }
+  .machine > .flow { gap: 14px; align-items: stretch; margin: 0; }
+  .fence {
+    flex: 1.9 1 0; min-width: 0; display: flex; flex-direction: column;
+    padding: 8px 10px 10px; border: 2px dashed var(--blue); border-radius: 16px;
+  }
+  .fence > small { display: block; margin: 0 0 8px 2px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--blue-ink); }
+  .fence > .box { flex: 1; }
+  .fence.short { flex-grow: 1.3; }
+  .kbar {
+    margin-top: 14px; padding: 12px 16px; border-radius: 12px; text-align: center;
+    background: var(--night); color: #ffffff;
+    font-family: 'Outfit', sans-serif; font-size: 19px; font-weight: 700;
+  }
+  .trio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 18px; }
+  .trio pre { margin: 0; padding: 12px 16px; font-size: 14px; }
+
   /* colour families. Grey: yours, at rest. Green: stored, or the good path.
      Red: lost or rebuilt. Yellow: new and on trial. Keep these last. */
   .c-ink, .layer { --f: #f1f3f4; --c: #9aa0a6; --ct: #202124; --cs: #5f6368; }
@@ -594,33 +614,50 @@ Show this right after the room has written the multi-stage Dockerfile: it is how
 
 ---
 
-<!-- _class: split dive -->
+<!-- _class: dive -->
 
 ###### Under the hood
 
-## A container on the host
+## A container is a process on the host
+
+<div class="zone machine">
+<small>One Linux machine <i>your Cloud Shell</i></small>
+<div class="flow">
+<div class="box c-ink"><small>process</small><b>bash</b>Your shell</div>
+<div class="box c-ink"><small>process</small><b>dockerd</b>Starts the containers</div>
+<div class="fence"><small>2 · namespaces: what it sees · cgroups: what it uses</small>
+<div class="box"><small>1 · container hello</small><b>/server</b>A host PID outside, PID 1 inside</div>
+</div>
+<div class="fence short"><small>its own fence</small>
+<div class="box"><small>container from alpine</small><b>uname -r</b>Prints, then exits</div>
+</div>
+</div>
+<div class="kbar">3 · One Linux kernel, shared by every process above. No guest OS boots.</div>
+</div>
+
+<div class="trio">
 
 ```bash
-# the server, seen from the host
+# 1 · the server, seen from the host
 docker top hello
+```
 
-# the namespaces it lives in
+```bash
+# 2 · the namespaces it lives in
 PID=$(docker inspect -f '{{.State.Pid}}' hello)
 sudo ls -l /proc/$PID/ns
+```
 
-# same kernel inside and outside
+```bash
+# 3 · same kernel inside and outside
+uname -r
 docker run --rm alpine uname -r
 ```
 
-- **Namespaces: what it sees**
-  Its own PIDs, network, mounts and hostname.
-- **Cgroups: what it uses**
-  Try `--memory 64m` and `--cpus 0.5` on `docker run`.
-- **One shared kernel**
-  No guest OS boots. Startup is process startup.
+</div>
 
 <!--
-Optional detail slide, about one minute. Run the commands live: the server shows up as an ordinary process on the host, and uname prints the host kernel version from inside Alpine. Test these in Cloud Shell before the session.
+The mental-model picture again, now with proof: each number on it is one command below, so run them live in that order. 1: docker top lists /server among the host's processes, with a host PID. Inside the container the same process is PID 1. 2: /proc/$PID/ns shows the namespaces that fence it in. Run ls -l /proc/self/ns as well: the numbers differ from your shell's. Cgroups are the other half of the fence, and docker run --memory 64m caps what it uses. 3: uname -r prints the same kernel version on the host and inside Alpine, because an image carries files, never a kernel. That is why a container starts as fast as a process. Optional detail slide, about one minute. Try the /proc line in Cloud Shell before the session and skip it if it fails.
 -->
 
 ---
